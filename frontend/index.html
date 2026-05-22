@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuickBite — Food Ordering</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">🍜 QuickBite</div>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html" class="active">Home</a>
+      <a href="pages/restaurants.html">Restaurants</a>
+      <a href="pages/orders.html">My Orders</a>
+    </div>
+    <div class="nav-auth" id="navAuth">
+      <button class="btn-outline" onclick="showModal('login')">Login</button>
+      <button class="btn-primary" onclick="showModal('register')">Sign Up</button>
+    </div>
+    <div class="nav-user hidden" id="navUser">
+      <span id="userGreeting"></span>
+      <button class="btn-outline" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <p class="hero-tag">Fast · Fresh · Flavourful</p>
+      <h1 class="hero-title">Cravings<br/><span class="accent">Delivered.</span></h1>
+      <p class="hero-sub">Order from the best restaurants near you, track in real-time, and enjoy at your doorstep.</p>
+      <div class="hero-cta">
+        <button class="btn-primary btn-lg" onclick="window.location='pages/restaurants.html'">Browse Restaurants</button>
+        <button class="btn-ghost btn-lg" onclick="showModal('register')">Get Started Free</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="food-cards-wrap">
+        <div class="food-card fc1"><span>🍕</span><b>Pizza</b></div>
+        <div class="food-card fc2"><span>🍛</span><b>Curry</b></div>
+        <div class="food-card fc3"><span>🍔</span><b>Burgers</b></div>
+        <div class="food-card fc4"><span>🍣</span><b>Sushi</b></div>
+        <div class="food-card fc5"><span>🥗</span><b>Salads</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <div class="feat-item">
+      <div class="feat-icon">⚡</div>
+      <h3>30-Minute Delivery</h3>
+      <p>Lightning-fast delivery partners at your service, every day.</p>
+    </div>
+    <div class="feat-item">
+      <div class="feat-icon">📍</div>
+      <h3>Live Tracking</h3>
+      <p>Know exactly where your food is, from kitchen to door.</p>
+    </div>
+    <div class="feat-item">
+      <div class="feat-icon">💳</div>
+      <h3>Secure Payments</h3>
+      <p>Pay via UPI, card, wallet or cash — always secure.</p>
+    </div>
+    <div class="feat-item">
+      <div class="feat-icon">⭐</div>
+      <h3>Top-Rated Eateries</h3>
+      <p>Only the best restaurants, curated for quality and taste.</p>
+    </div>
+  </section>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay hidden" id="modalOverlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-tabs">
+        <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Login</button>
+        <button class="tab-btn" id="tabRegister" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <h2 class="modal-title">Welcome back!</h2>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••"/>
+        </div>
+        <div class="form-error hidden" id="loginError"></div>
+        <button class="btn-primary btn-full" onclick="handleLogin()">Login</button>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" class="hidden">
+        <h2 class="modal-title">Create account</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="regFirstname" placeholder="First"/>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="regLastname" placeholder="Last"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Min 6 characters"/>
+        </div>
+        <div class="form-group">
+          <label>I am a</label>
+          <select id="regRole" onchange="toggleRoleFields()">
+            <option value="customer">Customer</option>
+            <option value="restaurant">Restaurant Owner</option>
+            <option value="delivery_partner">Delivery Partner</option>
+          </select>
+        </div>
+        <div id="customerFields">
+          <div class="form-group"><label>Phone</label><input type="text" id="regPhone" placeholder="+91 9876543210"/></div>
+          <div class="form-group"><label>Address</label><input type="text" id="regAddress" placeholder="Your delivery address"/></div>
+        </div>
+        <div id="restaurantFields" class="hidden">
+          <div class="form-group"><label>Restaurant Location</label><input type="text" id="regLocation" placeholder="City, Area"/></div>
+          <div class="form-group"><label>Contact No</label><input type="text" id="regContact" placeholder="+91 ..."/></div>
+        </div>
+        <div id="partnerFields" class="hidden">
+          <div class="form-group"><label>Phone</label><input type="text" id="regPartnerPhone" placeholder="+91 ..."/></div>
+          <div class="form-group"><label>Vehicle</label><input type="text" id="regVehicle" placeholder="Bike / Scooter"/></div>
+        </div>
+        <div class="form-error hidden" id="regError"></div>
+        <button class="btn-primary btn-full" onclick="handleRegister()">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>🍜 QuickBite &copy; 2024 — Online Food Ordering System</p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Restaurants — QuickBite</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <a class="nav-brand" href="../index.html">🍜 QuickBite</a>
+    <div class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="restaurants.html" class="active">Restaurants</a>
+      <a href="orders.html">My Orders</a>
+    </div>
+    <div class="nav-auth" id="navAuth">
+      <button class="btn-outline" onclick="showModal('login')">Login</button>
+      <button class="btn-primary" onclick="showModal('register')">Sign Up</button>
+    </div>
+    <div class="nav-user hidden" id="navUser">
+      <span id="userGreeting"></span>
+      <button class="btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Cart toggle button -->
+  <button class="btn-primary cart-btn" onclick="toggleCart()" id="cartToggle" style="display:none">
+    🛒 Cart <span id="cartCount">0</span>
+  </button>
+
+  <div class="page-wrap" id="mainContent">
+    <!-- Restaurant list -->
+    <div id="restaurantList">
+      <h1 class="page-title">Restaurants</h1>
+      <p class="page-sub">Discover the best food near you</p>
+      <div class="loader"><div class="spinner"></div></div>
+    </div>
+
+    <!-- Menu view (hidden initially) -->
+    <div id="menuView" class="hidden">
+      <div class="menu-header">
+        <span class="menu-back" onclick="showRestaurantList()">← Back to Restaurants</span>
+        <h1 class="page-title" id="menuRestName"></h1>
+        <div class="menu-meta">
+          <span class="badge">📍 <span id="menuLocation"></span></span>
+          <span class="badge">⭐ <span id="menuRating"></span></span>
+          <span class="badge">📞 <span id="menuContact"></span></span>
+        </div>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </div>
+
+  <!-- Cart Panel -->
+  <div class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <h3>🛒 Your Order</h3>
+      <button class="btn-outline btn-sm" onclick="toggleCart()">✕ Close</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="cart-total"><span>Total</span><span id="cartTotal">₹0</span></div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select id="paymentMode">
+          <option value="upi">UPI</option>
+          <option value="card">Card</option>
+          <option value="cash">Cash on Delivery</option>
+          <option value="wallet">Wallet</option>
+        </select>
+      </div>
+      <button class="btn-primary btn-full" onclick="placeOrder()">Place Order</button>
+    </div>
+  </div>
+
+  <!-- Auth Modal (reused) -->
+  <div class="modal-overlay hidden" id="modalOverlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-tabs">
+        <button class="tab-btn active" id="tabLogin"    onclick="switchTab('login')">Login</button>
+        <button class="tab-btn"        id="tabRegister" onclick="switchTab('register')">Register</button>
+      </div>
+      <div id="loginForm">
+        <h2 class="modal-title">Welcome back!</h2>
+        <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••"/></div>
+        <div class="form-error hidden" id="loginError"></div>
+        <button class="btn-primary btn-full" onclick="handleLogin()">Login</button>
+      </div>
+      <div id="registerForm" class="hidden">
+        <h2 class="modal-title">Create account</h2>
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" id="regFirstname" placeholder="First"/></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="regLastname" placeholder="Last"/></div>
+        </div>
+        <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="regPassword" placeholder="Min 6 characters"/></div>
+        <div class="form-group">
+          <label>I am a</label>
+          <select id="regRole" onchange="toggleRoleFields()">
+            <option value="customer">Customer</option>
+            <option value="restaurant">Restaurant Owner</option>
+            <option value="delivery_partner">Delivery Partner</option>
+          </select>
+        </div>
+        <div id="customerFields">
+          <div class="form-group"><label>Phone</label><input type="text" id="regPhone"/></div>
+          <div class="form-group"><label>Address</label><input type="text" id="regAddress"/></div>
+        </div>
+        <div id="restaurantFields" class="hidden">
+          <div class="form-group"><label>Location</label><input type="text" id="regLocation"/></div>
+          <div class="form-group"><label>Contact No</label><input type="text" id="regContact"/></div>
+        </div>
+        <div id="partnerFields" class="hidden">
+          <div class="form-group"><label>Phone</label><input type="text" id="regPartnerPhone"/></div>
+          <div class="form-group"><label>Vehicle</label><input type="text" id="regVehicle"/></div>
+        </div>
+        <div class="form-error hidden" id="regError"></div>
+        <button class="btn-primary btn-full" onclick="handleRegister()">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    const EMOJIS = ['🍕','🍛','🍔','🍣','🥗','🍜','🌮','🍱','🥘','🍝'];
+    let cart = { items: [], restaurant_id: null, restaurantName: '' };
+    let currentRestaurantId = null;
+
+    // ── Restaurant List ────────────────────
+    async function loadRestaurants() {
+      try {
+        const { data } = await api.getRestaurants();
+        const user = api.getUser();
+        if (user?.role === 'customer') {
+          document.getElementById('cartToggle').style.display = 'block';
+        }
+        renderRestaurants(data);
+      } catch (err) {
+        document.getElementById('restaurantList').innerHTML = `
+          <h1 class="page-title">Restaurants</h1>
+          <div class="empty"><div class="empty-icon">😕</div><h3>Could not load restaurants</h3><p>${err.message}</p></div>`;
+      }
+    }
+
+    function renderRestaurants(list) {
+      const grid = list.length ? `
+        <div class="grid-3">
+          ${list.map((r, i) => `
+            <div class="card" onclick="loadMenu(${r.restaurant_id})">
+              <div class="card-img">${EMOJIS[i % EMOJIS.length]}</div>
+              <div class="card-body">
+                <div class="card-title">${r.name || r.firstname}</div>
+                <div class="card-sub">📍 ${r.location}</div>
+                <div class="badge">⭐ ${r.rating} · ${r.contact_no || 'N/A'}</div>
+              </div>
+            </div>`).join('')}
+        </div>` :
+        `<div class="empty"><div class="empty-icon">🍽️</div><h3>No restaurants yet</h3></div>`;
+
+      document.getElementById('restaurantList').innerHTML = `
+        <h1 class="page-title">Restaurants</h1>
+        <p class="page-sub">Discover the best food near you</p>
+        ${grid}`;
+    }
+
+    // ── Menu ──────────────────────────────
+    async function loadMenu(id) {
+      currentRestaurantId = id;
+      document.getElementById('restaurantList').classList.add('hidden');
+      document.getElementById('menuView').classList.remove('hidden');
+      document.getElementById('menuGrid').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+
+      try {
+        const { data } = await api.getRestaurant(id);
+        document.getElementById('menuRestName').textContent  = data.name || data.firstname;
+        document.getElementById('menuLocation').textContent  = data.location;
+        document.getElementById('menuRating').textContent    = data.rating;
+        document.getElementById('menuContact').textContent   = data.contact_no || 'N/A';
+        renderMenu(data.menu, data);
+      } catch (err) {
+        document.getElementById('menuGrid').innerHTML = `<p class="text-muted">${err.message}</p>`;
+      }
+    }
+
+    function renderMenu(items, restaurant) {
+      if (!items?.length) {
+        document.getElementById('menuGrid').innerHTML = '<div class="empty"><div class="empty-icon">🍽️</div><h3>No items on menu</h3></div>';
+        return;
+      }
+      document.getElementById('menuGrid').innerHTML = items.map(item => `
+        <div class="menu-card">
+          <div class="menu-card-top">
+            <div class="menu-name">${item.name}</div>
+            <div class="menu-price">₹${item.price}</div>
+          </div>
+          <div class="menu-cat">
+            <span class="avail-dot ${item.availability ? 'yes' : 'no'}"></span>
+            ${item.category || 'Food'} · ${item.availability ? 'Available' : 'Unavailable'}
+          </div>
+          ${item.availability ? `<button class="btn-primary btn-sm" onclick="addToCart(${JSON.stringify(item).replace(/"/g, '&quot;')}, '${restaurant.name || restaurant.firstname}')">+ Add to Cart</button>` : `<button class="btn-outline btn-sm" disabled style="opacity:.5">Unavailable</button>`}
+        </div>`).join('');
+    }
+
+    function showRestaurantList() {
+      document.getElementById('restaurantList').classList.remove('hidden');
+      document.getElementById('menuView').classList.add('hidden');
+    }
+
+    // ── Cart ──────────────────────────────
+    function addToCart(item, restName) {
+      const user = api.getUser();
+      if (!user) { showModal('login'); return; }
+      if (user.role !== 'customer') { showToast('Only customers can order', 'error'); return; }
+
+      if (cart.restaurant_id && cart.restaurant_id !== currentRestaurantId) {
+        if (!confirm('Clear current cart and add from new restaurant?')) return;
+        cart.items = [];
+      }
+      cart.restaurant_id  = currentRestaurantId;
+      cart.restaurantName = restName;
+
+      const existing = cart.items.find(i => i.food_id === item.food_id);
+      if (existing) existing.quantity++;
+      else cart.items.push({ ...item, quantity: 1 });
+
+      renderCart();
+      showToast(`${item.name} added to cart ✓`, 'success');
+      document.getElementById('cartPanel').classList.add('open');
+    }
+
+    function updateQty(food_id, delta) {
+      const idx = cart.items.findIndex(i => i.food_id === food_id);
+      if (idx === -1) return;
+      cart.items[idx].quantity += delta;
+      if (cart.items[idx].quantity <= 0) cart.items.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const count = cart.items.reduce((s, i) => s + i.quantity, 0);
+      const total = cart.items.reduce((s, i) => s + i.price * i.quantity, 0);
+
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('cartTotal').textContent = `₹${total.toFixed(2)}`;
+
+      document.getElementById('cartItems').innerHTML = cart.items.length ? cart.items.map(i => `
+        <div class="cart-item">
+          <div>
+            <div class="cart-item-name">${i.name}</div>
+            <div class="cart-item-sub">₹${i.price} × ${i.quantity} = ₹${(i.price * i.quantity).toFixed(2)}</div>
+          </div>
+          <div class="cart-qty">
+            <button class="qty-btn" onclick="updateQty(${i.food_id}, -1)">−</button>
+            <span>${i.quantity}</span>
+            <button class="qty-btn" onclick="updateQty(${i.food_id}, 1)">+</button>
+          </div>
+        </div>`).join('') : '<div class="empty" style="padding:2rem"><div class="empty-icon">🛒</div><p>Cart is empty</p></div>';
+    }
+
+    function toggleCart() {
+      document.getElementById('cartPanel').classList.toggle('open');
+    }
+
+    async function placeOrder() {
+      if (!cart.items.length) { showToast('Cart is empty', 'error'); return; }
+      const payment_mode = document.getElementById('paymentMode').value;
+      try {
+        const body = {
+          restaurant_id: cart.restaurant_id,
+          payment_mode,
+          items: cart.items.map(i => ({ food_id: i.food_id, quantity: i.quantity }))
+        };
+        const { order_id, total_amount } = await api.placeOrder(body);
+        cart = { items: [], restaurant_id: null, restaurantName: '' };
+        renderCart();
+        document.getElementById('cartPanel').classList.remove('open');
+        showToast(`Order #${order_id} placed! ₹${total_amount} 🎉`, 'success');
+        setTimeout(() => window.location.href = 'orders.html', 1500);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    loadRestaurants();
+  </script>
+</body>
+</html>

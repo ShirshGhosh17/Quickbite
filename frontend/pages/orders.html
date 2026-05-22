@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Orders — QuickBite</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <a class="nav-brand" href="../index.html">🍜 QuickBite</a>
+    <div class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="restaurants.html">Restaurants</a>
+      <a href="orders.html" class="active">My Orders</a>
+    </div>
+    <div class="nav-auth" id="navAuth">
+      <button class="btn-outline" onclick="window.location.href='../index.html'">Login</button>
+    </div>
+    <div class="nav-user hidden" id="navUser">
+      <span id="userGreeting"></span>
+      <button class="btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+    <h1 class="page-title">My Orders</h1>
+    <p class="page-sub">Track all your orders in one place</p>
+    <div id="ordersList"><div class="loader"><div class="spinner"></div></div></div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    const STATUS_ICONS = {
+      pending: '⏳', confirmed: '✅', preparing: '👨‍🍳',
+      out_for_delivery: '🚴', delivered: '🎉', cancelled: '❌'
+    };
+
+    async function loadOrders() {
+      const user = api.getUser();
+      if (!user) {
+        document.getElementById('ordersList').innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">🔐</div>
+            <h3>Please login to view orders</h3>
+            <button class="btn-primary mt-2" onclick="window.location.href='../index.html'">Go to Login</button>
+          </div>`;
+        return;
+      }
+      try {
+        const { data } = await api.getOrders();
+        renderOrders(data);
+      } catch (err) {
+        document.getElementById('ordersList').innerHTML = `
+          <div class="empty"><div class="empty-icon">😕</div><h3>${err.message}</h3></div>`;
+      }
+    }
+
+    function renderOrders(orders) {
+      if (!orders.length) {
+        document.getElementById('ordersList').innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">🛒</div>
+            <h3>No orders yet</h3>
+            <p>Browse restaurants and place your first order!</p>
+            <a href="restaurants.html"><button class="btn-primary mt-2">Browse Restaurants</button></a>
+          </div>`;
+        return;
+      }
+
+      document.getElementById('ordersList').innerHTML = orders.map(o => `
+        <div class="order-card">
+          <div class="order-top">
+            <div>
+              <div class="order-id">Order #${o.order_id} · ${new Date(o.created_at).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+              <div class="order-rest">${o.restaurant_name || 'Restaurant'}</div>
+            </div>
+            <span class="status-pill status-${o.order_status}">
+              ${STATUS_ICONS[o.order_status] || ''} ${o.order_status?.replace(/_/g,' ')}
+            </span>
+          </div>
+          <div class="delivery-info">
+            💳 ${o.payment_mode || 'N/A'} · Payment: <strong>${o.payment_status || 'pending'}</strong>
+            &nbsp;|&nbsp; 🚴 Delivery: <strong>${o.delivery_status || 'not assigned'}</strong>
+          </div>
+          <div class="order-footer">
+            <div class="order-total">Total: ₹${parseFloat(o.total_amount).toFixed(2)}</div>
+            <button class="btn-outline btn-sm" onclick="viewDetail(${o.order_id})">View Details</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function viewDetail(id) {
+      try {
+        const { data } = await api.getOrder(id);
+        const itemsHtml = data.items.map(i =>
+          `<div style="display:flex;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid #f0f0f0">
+            <span>${i.food_name} × ${i.quantity}</span>
+            <span style="font-weight:600">₹${(i.unit_price * i.quantity).toFixed(2)}</span>
+           </div>`
+        ).join('');
+
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `
+          <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">✕</button>
+            <h2 class="modal-title">Order #${data.order_id}</h2>
+            <p class="text-muted" style="margin-bottom:1rem">${data.restaurant_name}</p>
+            <div style="margin-bottom:1rem">${itemsHtml}</div>
+            <div style="font-size:.88rem;line-height:2;color:var(--muted)">
+              <div><b>Status:</b> ${data.order_status}</div>
+              <div><b>Payment:</b> ${data.payment_mode} · ${data.payment_status}</div>
+              <div><b>Delivery:</b> ${data.delivery_status || 'N/A'}</div>
+              ${data.partner_phone ? `<div><b>Partner Phone:</b> ${data.partner_phone} (${data.vehicle})</div>` : ''}
+              ${data.pickup_time  ? `<div><b>Picked Up:</b> ${new Date(data.pickup_time).toLocaleTimeString()}</div>` : ''}
+              ${data.delivery_time ? `<div><b>Delivered:</b> ${new Date(data.delivery_time).toLocaleTimeString()}</div>` : ''}
+            </div>
+            <div style="margin-top:1rem;font-weight:700;font-size:1.05rem">Total: ₹${parseFloat(data.total_amount).toFixed(2)}</div>
+          </div>`;
+        modal.onclick = () => modal.remove();
+        document.body.appendChild(modal);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>
