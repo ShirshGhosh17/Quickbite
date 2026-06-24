@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delivery Dashboard — QuickBite</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    body { background: #F4F6FA; }
+
+    .navbar {
+      background: white;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      padding: 0 2.5rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-brand {
+      font-family: var(--font-head);
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .role-badge {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .2rem .7rem;
+      border-radius: 20px;
+    }
+
+    /* ── STATS ── */
+    .dash-wrap { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .stat-icon {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; flex-shrink: 0;
+    }
+    .stat-icon.orange { background: #FFF3EF; color: var(--primary); }
+    .stat-icon.green  { background: #F0FDF4; color: #22C55E; }
+    .stat-icon.blue   { background: #EFF6FF; color: #3B82F6; }
+    .stat-icon.purple { background: #F5F3FF; color: #8B5CF6; }
+    .stat-num { font-family: var(--font-head); font-size: 1.6rem; color: var(--dark); line-height: 1; margin-bottom: .2rem; }
+    .stat-label { color: var(--muted); font-size: .8rem; }
+
+    /* ── AVAILABILITY TOGGLE ── */
+    .avail-banner {
+      background: white;
+      border-radius: 14px;
+      padding: 1.25rem 1.75rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .avail-info h3 { font-weight: 700; font-size: 1rem; margin-bottom: .2rem; }
+    .avail-info p  { color: var(--muted); font-size: .85rem; }
+    .avail-status {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .status-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: .4rem;
+    }
+    .status-dot.available { background: #22C55E; animation: blink 1.5s infinite; }
+    .status-dot.busy      { background: #F59E0B; }
+    .status-dot.offline   { background: #9CA3AF; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .avail-select {
+      border: 2px solid #E5E7EB;
+      background: white;
+      font-family: var(--font-body);
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--dark);
+      padding: .5rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .avail-select:focus { border-color: var(--primary); }
+
+    /* ── DELIVERY CARDS ── */
+    .section-card {
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 1.75rem;
+      border-bottom: 1px solid #F3F4F6;
+    }
+    .section-head h2 {
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .section-head h2 i { color: var(--primary); }
+
+    .delivery-card {
+      border-bottom: 1px solid #F9FAFB;
+      padding: 1.25rem 1.75rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      transition: background .2s;
+    }
+    .delivery-card:last-child { border-bottom: none; }
+    .delivery-card:hover { background: #FAFAFA; }
+
+    .del-order-id { font-size: .75rem; color: var(--muted); margin-bottom: .3rem; }
+    .del-restaurant { font-weight: 700; font-size: 1rem; margin-bottom: .3rem; }
+    .del-info-row {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-top: .4rem;
+    }
+    .del-info-item {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .82rem;
+      color: #6B7280;
+    }
+    .del-info-item i { color: var(--primary); font-size: .78rem; }
+    .del-info-item strong { color: var(--dark); }
+
+    .del-actions { display: flex; flex-direction: column; align-items: flex-end; gap: .6rem; }
+
+    .del-status-badge {
+      display: inline-block;
+      padding: .25rem .85rem;
+      border-radius: 20px;
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+    .ds-assigned    { background: #FFF3E0; color: #E65100; }
+    .ds-picked_up   { background: #E3F2FD; color: #1565C0; }
+    .ds-in_transit  { background: #F3E5F5; color: #6A1B9A; }
+    .ds-delivered   { background: #E8F5E9; color: #2E7D32; }
+    .ds-failed      { background: #FFEBEE; color: #B71C1C; }
+
+    .next-step-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: .5rem 1.1rem;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .2s;
+    }
+    .next-step-btn:hover { background: var(--primary-dk); }
+    .next-step-btn:disabled { background: #E5E7EB; color: #9CA3AF; cursor: default; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--muted);
+    }
+    .empty-state i { font-size: 3rem; color: #E5E7EB; display: block; margin-bottom: 1rem; }
+    .empty-state h3 { font-size: 1rem; color: #9CA3AF; margin-bottom: .4rem; }
+    .empty-state p { font-size: .85rem; }
+
+    /* ── PROFILE CARD ── */
+    .profile-card {
+      background: linear-gradient(135deg, var(--dark), #2A1A3E);
+      border-radius: 14px;
+      padding: 1.75rem;
+      color: white;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .profile-avatar {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+    .profile-name { font-family: var(--font-head); font-size: 1.3rem; margin-bottom: .25rem; }
+    .profile-detail { font-size: .85rem; color: rgba(255,255,255,0.7); display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .profile-detail span { display: flex; align-items: center; gap: .4rem; }
+
+    @media(max-width:768px) {
+      .stats-row { grid-template-columns: repeat(2,1fr); }
+      .delivery-card { grid-template-columns: 1fr; }
+      .del-actions { flex-direction: row; align-items: center; }
+      .dash-wrap { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="nav-brand" href="../index.html">QuickBite</a>
+    <div class="nav-right">
+      <span class="role-badge"><i class="fa-solid fa-motorcycle"></i> Delivery Partner</span>
+      <span style="font-weight:600;font-size:.92rem" id="userGreeting"></span>
+      <button class="btn-outline btn-sm" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </nav>
+
+  <div class="dash-wrap">
+
+    <!-- Page Title -->
+    <div style="margin-bottom:1.5rem">
+      <h1 style="font-family:var(--font-head);font-size:1.6rem">Delivery Dashboard</h1>
+      <p style="color:var(--muted);font-size:.88rem">Manage your deliveries and availability</p>
+    </div>
+
+    <!-- Profile Card -->
+    <div class="profile-card" id="profileCard">
+      <div class="profile-avatar"><i class="fa-solid fa-person-biking"></i></div>
+      <div>
+        <div class="profile-name" id="profileName">Loading...</div>
+        <div class="profile-detail" id="profileDetail"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="fa-solid fa-truck-fast"></i></div>
+        <div><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total Deliveries</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+        <div><div class="stat-num" id="statDelivered">0</div><div class="stat-label">Completed</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fa-solid fa-spinner"></i></div>
+        <div><div class="stat-num" id="statActive">0</div><div class="stat-label">Active</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+        <div><div class="stat-num" id="statEarnings">0</div><div class="stat-label">Est. Earnings</div></div>
+      </div>
+    </div>
+
+    <!-- Availability Banner -->
+    <div class="avail-banner">
+      <div class="avail-info">
+        <h3>Your Availability Status</h3>
+        <p>Set yourself as available to receive new delivery assignments</p>
+      </div>
+      <div class="avail-status">
+        <span id="availStatusText">
+          <span class="status-dot available"></span> Available
+        </span>
+        <select class="avail-select" id="availSelect" onchange="updateAvailability(this.value)">
+          <option value="available">Available</option>
+          <option value="busy">Busy</option>
+          <option value="offline">Offline</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Active Deliveries -->
+    <div class="section-card">
+      <div class="section-head">
+        <h2><i class="fa-solid fa-motorcycle"></i> Active Deliveries</h2>
+        <button class="btn-outline btn-sm" onclick="loadDeliveries()">
+          <i class="fa-solid fa-rotate-right"></i> Refresh
+        </button>
+      </div>
+      <div id="activePanel">
+        <div class="loader" style="padding:2rem"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- Completed Deliveries -->
+    <div class="section-card">
+      <div class="section-head">
+        <h2><i class="fa-solid fa-circle-check"></i> Completed Deliveries</h2>
+      </div>
+      <div id="completedPanel">
+        <div class="loader" style="padding:2rem"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    // Next step mapping for delivery status
+    const NEXT_STATUS = {
+      assigned:   { next: 'picked_up',  label: 'Mark Picked Up' },
+      picked_up:  { next: 'in_transit', label: 'Mark In Transit' },
+      in_transit: { next: 'delivered',  label: 'Mark Delivered' },
+    };
+
+    const STATUS_LABELS = {
+      assigned:   'Assigned',
+      picked_up:  'Picked Up',
+      in_transit: 'In Transit',
+      delivered:  'Delivered',
+      failed:     'Failed',
+    };
+
+    async function init() {
+      const user = api.getUser();
+      if (!user || user.role !== 'delivery_partner') {
+        window.location.href = '../index.html'; return;
+      }
+      document.getElementById('userGreeting').textContent = user.firstname;
+      document.getElementById('profileName').textContent  = user.firstname + ' ' + (user.lastname || '');
+      loadDeliveries();
+    }
+
+    async function loadDeliveries() {
+      try {
+        const { data } = await api.myDeliveries();
+
+        // Stats
+        const total     = data.length;
+        const delivered = data.filter(d => d.delivery_status === 'delivered').length;
+        const active    = data.filter(d => !['delivered','failed'].includes(d.delivery_status)).length;
+        const earnings  = delivered * 40; // Rs.40 per delivery estimate
+
+        document.getElementById('statTotal').textContent     = total;
+        document.getElementById('statDelivered').textContent = delivered;
+        document.getElementById('statActive').textContent    = active;
+        document.getElementById('statEarnings').textContent  = 'Rs.' + earnings;
+
+        // Profile detail
+        if (data.length > 0) {
+          const d = data[0];
+          document.getElementById('profileDetail').innerHTML = `
+            <span><i class="fa-solid fa-phone"></i> ${d.phoneno || 'N/A'}</span>
+            <span><i class="fa-solid fa-motorcycle"></i> ${d.vehicle || 'N/A'}</span>
+            <span><i class="fa-solid fa-star" style="color:#FFB347"></i> Delivery Partner</span>`;
+        }
+
+        // Split active and completed
+        const activeDeliveries    = data.filter(d => !['delivered','failed'].includes(d.delivery_status));
+        const completedDeliveries = data.filter(d => ['delivered','failed'].includes(d.delivery_status));
+
+        renderDeliveries('activePanel',    activeDeliveries,    true);
+        renderDeliveries('completedPanel', completedDeliveries, false);
+
+      } catch(e) {
+        document.getElementById('activePanel').innerHTML    = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><h3>${e.message}</h3></div>`;
+        document.getElementById('completedPanel').innerHTML = '';
+      }
+    }
+
+    function renderDeliveries(panelId, deliveries, isActive) {
+      const panel = document.getElementById(panelId);
+
+      if (!deliveries.length) {
+        panel.innerHTML = `
+          <div class="empty-state">
+            <i class="fa-solid fa-${isActive ? 'inbox' : 'box-open'}"></i>
+            <h3>${isActive ? 'No active deliveries' : 'No completed deliveries yet'}</h3>
+            <p>${isActive ? 'New orders will be assigned to you automatically when you are available.' : 'Completed deliveries will appear here.'}</p>
+          </div>`;
+        return;
+      }
+
+      panel.innerHTML = deliveries.map(d => {
+        const next       = NEXT_STATUS[d.delivery_status];
+        const statusCls  = `ds-${d.delivery_status}`;
+        const statusLabel = STATUS_LABELS[d.delivery_status] || d.delivery_status;
+
+        return `
+          <div class="delivery-card">
+            <div>
+              <div class="del-order-id">Order #${d.order_id} · ${d.restaurant_name}</div>
+              <div class="del-restaurant">
+                <i class="fa-solid fa-location-dot" style="color:var(--primary)"></i>
+                Deliver to: ${d.delivery_address || 'Address not available'}
+              </div>
+              <div class="del-info-row">
+                <div class="del-info-item">
+                  <i class="fa-solid fa-indian-rupee-sign"></i>
+                  <strong>Rs.${parseFloat(d.total_amount).toFixed(0)}</strong>
+                </div>
+                <div class="del-info-item">
+                  <i class="fa-solid fa-store"></i>
+                  Pickup: <strong>${d.location || 'Restaurant location'}</strong>
+                </div>
+                ${d.pickup_time ? `
+                <div class="del-info-item">
+                  <i class="fa-solid fa-clock"></i>
+                  Picked up: <strong>${new Date(d.pickup_time).toLocaleTimeString()}</strong>
+                </div>` : ''}
+                ${d.delivery_time ? `
+                <div class="del-info-item">
+                  <i class="fa-solid fa-circle-check"></i>
+                  Delivered: <strong>${new Date(d.delivery_time).toLocaleTimeString()}</strong>
+                </div>` : ''}
+              </div>
+            </div>
+            <div class="del-actions">
+              <span class="del-status-badge ${statusCls}">${statusLabel}</span>
+              ${next ? `
+                <button class="next-step-btn" onclick="updateDeliveryStatus(${d.delivery_id}, '${next.next}')">
+                  <i class="fa-solid fa-arrow-right"></i> ${next.label}
+                </button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function updateDeliveryStatus(deliveryId, status) {
+      try {
+        await api.updateDelivery(deliveryId, status);
+        const labels = { picked_up: 'Marked as Picked Up', in_transit: 'Marked In Transit', delivered: 'Marked as Delivered' };
+        showToast(labels[status] || 'Status updated', 'success');
+        loadDeliveries();
+      } catch(e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    async function updateAvailability(status) {
+      try {
+        await api.setAvailability(status);
+        const dots  = { available: 'available', busy: 'busy', offline: 'offline' };
+        const label = { available: 'Available', busy: 'Busy', offline: 'Offline' };
+        document.getElementById('availStatusText').innerHTML = `
+          <span class="status-dot ${dots[status]}"></span> ${label[status]}`;
+        showToast('Availability updated to ' + label[status], 'success');
+      } catch(e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -10,15 +10,14 @@ router.get('/my', authMiddleware, roleMiddleware('delivery_partner'), async (req
       'SELECT delivery_partner_id FROM delivery_partner WHERE userid=?', [req.user.userid]
     );
     const [rows] = await db.execute(
-      `SELECT d.*, o.total_amount, o.order_status, r.name AS restaurant_name, r.location,
-              u.firstname, u.lastname, c.address AS delivery_address
-       FROM delivery d
-       JOIN \`order\` o ON d.order_id = o.order_id
-       JOIN restaurant r ON o.restaurant_id = r.restaurant_id
-       JOIN customer c ON o.customer_id = c.customerid
-       JOIN user_account u ON c.userid = u.userid
-       WHERE d.delivery_partner_id = ?
-       ORDER BY d.delivery_id DESC`,
+      `SELECT d.*, o.total_amount, o.order_status, r.name AS restaurant_name, r.location,u.firstname, u.lastname, c.address AS  delivery_address
+      FROM delivery d
+      JOIN \`order\` o ON d.order_id = o.order_id
+      JOIN restaurant r ON o.restaurant_id = r.restaurant_id
+      JOIN customer c ON o.customer_id = c.customerid
+      JOIN user_account u ON c.userid = u.userid
+      WHERE d.delivery_partner_id = ?
+      ORDER BY d.delivery_id DESC`,
       [partner.delivery_partner_id]
     );
     res.json({ success: true, data: rows });
@@ -31,15 +30,22 @@ router.get('/my', authMiddleware, roleMiddleware('delivery_partner'), async (req
 router.patch('/:id/status', authMiddleware, roleMiddleware('delivery_partner'), async (req, res) => {
   const { delivery_status } = req.body;
   try {
-    const updates = { delivery_status };
-    if (delivery_status === 'picked_up') updates.pickup_time = new Date();
-    if (delivery_status === 'delivered') updates.delivery_time = new Date();
-
-    const fields = Object.keys(updates).map(k => `${k}=?`).join(',');
-    await db.execute(
-      `UPDATE delivery SET ${fields} WHERE delivery_id=?`,
-      [...Object.values(updates), req.params.id]
-    );
+    if (delivery_status === 'picked_up') {
+      await db.execute(
+        'UPDATE delivery SET delivery_status=?, pickup_time=? WHERE delivery_id=?',
+        [delivery_status, new Date(), req.params.id]
+      );
+    } else if (delivery_status === 'delivered') {
+      await db.execute(
+        'UPDATE delivery SET delivery_status=?, delivery_time=? WHERE delivery_id=?',
+        [delivery_status, new Date(), req.params.id]
+      );
+    } else {
+      await db.execute(
+        'UPDATE delivery SET delivery_status=? WHERE delivery_id=?',
+        [delivery_status, req.params.id]
+      );
+    }
     res.json({ success: true, message: 'Delivery status updated' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

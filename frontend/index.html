@@ -5,75 +5,653 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>QuickBite — Food Ordering</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
   <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* ── NAVBAR ── */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3rem;
+      height: 70px;
+      background: rgba(255,255,255,0.97);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-brand {
+      font-family: var(--font-head);
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      text-decoration: none;
+    }
+    .nav-brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 500;
+      margin: 0 1.1rem;
+      font-size: .95rem;
+      transition: color .2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: calc(100vh - 70px);
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&q=80');
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.35);
+      z-index: 0;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(26,26,46,0.92) 0%, rgba(232,66,10,0.3) 100%);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 6rem;
+      max-width: 750px;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: rgba(232,66,10,0.2);
+      border: 1px solid rgba(232,66,10,0.4);
+      color: var(--accent);
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: .4rem 1rem;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(3.2rem, 6vw, 5.5rem);
+      line-height: 1.05;
+      color: var(--white);
+      margin-bottom: 1.5rem;
+    }
+    .hero-title .accent { color: var(--primary); }
+    .hero-sub {
+      color: rgba(255,255,255,0.75);
+      font-size: 1.15rem;
+      line-height: 1.8;
+      max-width: 500px;
+      margin-bottom: 2.5rem;
+    }
+    .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .hero-stats {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 3rem;
+      padding: 2rem 6rem;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .hero-stat { color: white; }
+    .hero-stat-num { font-family: var(--font-head); font-size: 2rem; color: var(--accent); font-weight: 900; }
+    .hero-stat-label { font-size: .82rem; color: rgba(255,255,255,0.6); margin-top: .1rem; }
+    .hero-wrap {
+      min-height: calc(100vh - 70px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* ── FOOD CATEGORIES ── */
+    .categories {
+      padding: 5rem 5rem 3rem;
+      background: var(--white);
+    }
+    .section-label {
+      color: var(--primary);
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: .75rem;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: 2.2rem;
+      margin-bottom: .5rem;
+      color: var(--dark);
+    }
+    .section-sub { color: var(--muted); margin-bottom: 2.5rem; font-size: .95rem; }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1.25rem;
+    }
+    .cat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .75rem;
+      cursor: pointer;
+      transition: transform .25s;
+    }
+    .cat-item:hover { transform: translateY(-6px); }
+    .cat-img-wrap {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid #f0f0f0;
+      transition: border-color .2s;
+    }
+    .cat-item:hover .cat-img-wrap { border-color: var(--primary); }
+    .cat-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cat-name { font-size: .85rem; font-weight: 600; color: var(--dark); }
+
+    /* ── HOW IT WORKS ── */
+    .how-it-works {
+      padding: 5rem;
+      background: var(--light);
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+    .step-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform .25s;
+    }
+    .step-card:hover { transform: translateY(-5px); }
+    .step-num {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 32px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      font-size: .85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-icon-wrap {
+      width: 70px;
+      height: 70px;
+      background: #FFF3EF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+    .step-card h3 { font-weight: 700; font-size: 1rem; margin-bottom: .5rem; }
+    .step-card p { color: var(--muted); font-size: .85rem; line-height: 1.6; }
+
+    /* ── POPULAR RESTAURANTS ── */
+    .popular {
+      padding: 5rem;
+      background: var(--white);
+    }
+    .rest-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.75rem;
+      margin-top: 2.5rem;
+    }
+    .rest-card {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform .25s, box-shadow .25s;
+      cursor: pointer;
+      background: white;
+    }
+    .rest-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,0.12); }
+    .rest-img {
+      height: 200px;
+      overflow: hidden;
+      position: relative;
+    }
+    .rest-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .4s;
+    }
+    .rest-card:hover .rest-img img { transform: scale(1.05); }
+    .rest-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--primary);
+      color: white;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .25rem .75rem;
+      border-radius: 20px;
+    }
+    .rest-body { padding: 1.25rem 1.4rem; }
+    .rest-top { display: flex; justify-content: space-between; align-items: start; margin-bottom: .4rem; }
+    .rest-name { font-weight: 700; font-size: 1.05rem; }
+    .rest-rating {
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+      background: #E8F5E9;
+      color: #2E7D32;
+      font-size: .8rem;
+      font-weight: 700;
+      padding: .2rem .6rem;
+      border-radius: 6px;
+    }
+    .rest-info { color: var(--muted); font-size: .82rem; display: flex; gap: 1rem; margin-top: .3rem; }
+    .rest-info span { display: flex; align-items: center; gap: .3rem; }
+
+    /* ── APP DOWNLOAD BANNER ── */
+    .app-banner {
+      margin: 0 5rem 5rem;
+      background: linear-gradient(135deg, var(--dark) 0%, #2A1A3E 100%);
+      border-radius: 24px;
+      padding: 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .app-banner::before {
+      content: '';
+      position: absolute;
+      right: -100px;
+      top: -100px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(232,66,10,0.2) 0%, transparent 70%);
+    }
+    .app-banner-content { position: relative; z-index: 1; }
+    .app-banner h2 { font-family: var(--font-head); font-size: 2.2rem; color: white; margin-bottom: 1rem; line-height: 1.2; }
+    .app-banner p { color: rgba(255,255,255,0.7); font-size: .95rem; line-height: 1.7; margin-bottom: 2rem; }
+    .app-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .app-btn {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      background: rgba(255,255,255,0.1);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      color: white;
+      padding: .85rem 1.5rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background .2s;
+      backdrop-filter: blur(10px);
+    }
+    .app-btn:hover { background: rgba(255,255,255,0.2); }
+    .app-btn i { font-size: 1.6rem; }
+    .app-btn-text { text-align: left; }
+    .app-btn-text small { display: block; font-size: .7rem; opacity: .7; }
+    .app-btn-text strong { font-size: .95rem; }
+    .app-banner-img {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+    }
+    .app-banner-img img {
+      width: 300px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      transform: perspective(800px) rotateY(-10deg);
+    }
+
+    /* ── FEATURES STRIP ── */
+    .features-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--primary);
+      padding: 2.5rem 5rem;
+      gap: 2rem;
+    }
+    .feat-strip-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: white;
+    }
+    .feat-strip-icon {
+      width: 50px;
+      height: 50px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .feat-strip-text h4 { font-weight: 700; font-size: .95rem; margin-bottom: .15rem; }
+    .feat-strip-text p { font-size: .78rem; opacity: .8; }
+
+    /* ── FOOTER ── */
+    .footer-main {
+      background: var(--dark);
+      padding: 4rem 5rem 2rem;
+      color: rgba(255,255,255,0.7);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+    .footer-brand { font-family: var(--font-head); font-size: 1.4rem; color: white; margin-bottom: .75rem; }
+    .footer-desc { font-size: .85rem; line-height: 1.7; margin-bottom: 1.25rem; }
+    .footer-social { display: flex; gap: .75rem; }
+    .social-btn {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: .9rem; cursor: pointer;
+      transition: background .2s;
+      text-decoration: none;
+    }
+    .social-btn:hover { background: var(--primary); }
+    .footer-col h4 { color: white; font-weight: 700; margin-bottom: 1rem; font-size: .9rem; }
+    .footer-col a {
+      display: block;
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      font-size: .85rem;
+      margin-bottom: .6rem;
+      transition: color .2s;
+    }
+    .footer-col a:hover { color: var(--primary); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .82rem;
+    }
+
+    @media(max-width:1000px) {
+      .hero-content { padding: 0 2rem; }
+      .hero-stats { padding: 2rem; gap: 2rem; }
+      .cat-grid { grid-template-columns: repeat(3,1fr); }
+      .steps-grid { grid-template-columns: repeat(2,1fr); }
+      .rest-grid { grid-template-columns: repeat(2,1fr); }
+      .features-strip { grid-template-columns: repeat(2,1fr); padding: 2rem; }
+      .categories, .how-it-works, .popular { padding: 3rem 2rem; }
+      .app-banner { margin: 0 2rem 3rem; grid-template-columns: 1fr; padding: 2.5rem; }
+      .app-banner-img { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-main { padding: 3rem 2rem 2rem; }
+      .navbar { padding: 0 1.5rem; }
+    }
+    @media(max-width:600px) {
+      .rest-grid { grid-template-columns: 1fr; }
+      .cat-grid { grid-template-columns: repeat(3,1fr); }
+      .features-strip { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+    }
+  </style>
 </head>
 <body>
-  <!-- NAVBAR -->
+
+  <!-- ══ NAVBAR ══ -->
   <nav class="navbar">
-    <div class="nav-brand">🍜 QuickBite</div>
-    <div class="nav-links" id="navLinks">
+    <a class="nav-brand" href="index.html">
+      QuickBite
+    </a>
+    <div class="nav-links">
       <a href="index.html" class="active">Home</a>
       <a href="pages/restaurants.html">Restaurants</a>
       <a href="pages/orders.html">My Orders</a>
     </div>
     <div class="nav-auth" id="navAuth">
-      <button class="btn-outline" onclick="showModal('login')">Login</button>
-      <button class="btn-primary" onclick="showModal('register')">Sign Up</button>
+      <button class="btn-outline" onclick="showModal('login')">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+      </button>
+      <button class="btn-primary" onclick="showModal('register')">
+        <i class="fa-solid fa-user-plus"></i> Sign Up
+      </button>
     </div>
     <div class="nav-user hidden" id="navUser">
       <span id="userGreeting"></span>
-      <button class="btn-outline" onclick="logout()">Logout</button>
+      <button class="btn-outline" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
     </div>
   </nav>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-bg"></div>
-    <div class="hero-content">
-      <p class="hero-tag">Fast · Fresh · Flavourful</p>
-      <h1 class="hero-title">Cravings<br/><span class="accent">Delivered.</span></h1>
-      <p class="hero-sub">Order from the best restaurants near you, track in real-time, and enjoy at your doorstep.</p>
-      <div class="hero-cta">
-        <button class="btn-primary btn-lg" onclick="window.location='pages/restaurants.html'">Browse Restaurants</button>
-        <button class="btn-ghost btn-lg" onclick="showModal('register')">Get Started Free</button>
+  <!-- ══ HERO ══ -->
+  <div class="hero-wrap">
+    <div class="hero">
+      <div class="hero-bg-img"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-tag">
+          <i class="fa-solid fa-bolt"></i>
+          Fast · Fresh · Flavourful
+        </div>
+        <h1 class="hero-title">
+          Hungry? <br/>
+          We've Got You <span class="accent">Covered.</span>
+        </h1>
+        <p class="hero-sub">
+          Order from the best restaurants near you. Fresh food delivered hot to your doorstep in 30 minutes or less.
+        </p>
+        <div class="hero-cta">
+          <button class="btn-primary btn-lg" onclick="window.location='pages/restaurants.html'">
+            <i class="fa-solid fa-utensils"></i> Order Now
+          </button>
+        </div>
       </div>
     </div>
-    <div class="hero-visual">
-      <div class="food-cards-wrap">
-        <div class="food-card fc1"><span>🍕</span><b>Pizza</b></div>
-        <div class="food-card fc2"><span>🍛</span><b>Curry</b></div>
-        <div class="food-card fc3"><span>🍔</span><b>Burgers</b></div>
-        <div class="food-card fc4"><span>🍣</span><b>Sushi</b></div>
-        <div class="food-card fc5"><span>🥗</span><b>Salads</b></div>
+    
+
+  <!-- ══ FOOD CATEGORIES ══ -->
+  <section class="categories">
+    <p class="section-label"><i class="fa-solid fa-fire"></i> What's Popular</p>
+    <h2 class="section-title">Order by Category</h2>
+    <p class="section-sub">Pick your favourite cuisine and explore the best restaurants</p>
+
+    <div class="cat-grid">
+      <div class="cat-item">
+        <div class="cat-img-wrap">
+          <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200&q=80" alt="Pizza"/>
+        </div>
+        <span class="cat-name">Pizza</span>
+      </div>
+      <div class="cat-item">
+        <div class="cat-img-wrap">
+          <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200&q=80" alt="Burgers"/>
+        </div>
+        <span class="cat-name">Burgers</span>
+      </div>
+      <div class="cat-item">
+       <div class="cat-img-wrap">
+          <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=200&q=80" alt="Indian"/>
+        </div>
+        <span class="cat-name">Indian</span>
+      </div>
+      <div class="cat-item">
+        <div class="cat-img-wrap">
+          <img src="https://images.unsplash.com/photo-1540648639573-8c848de23f0a?w=200&q=80" alt="Sushi"/>
+        </div>
+        <span class="cat-name">Sushi</span>
+      </div>
+      <div class="cat-item">
+        <div class="cat-img-wrap">
+          <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=200&q=80" alt="Desserts"/>
+        </div>
+        <span class="cat-name">Desserts</span>
+      </div>
+      <div class="cat-item">
+        <div class="cat-img-wrap">
+         <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=200&q=80" alt="Drinks"/>
+        </div>
+        <span class="cat-name">Drinks</span>
       </div>
     </div>
   </section>
 
-  <!-- FEATURES -->
-  <section class="features">
-    <div class="feat-item">
-      <div class="feat-icon">⚡</div>
-      <h3>30-Minute Delivery</h3>
-      <p>Lightning-fast delivery partners at your service, every day.</p>
-    </div>
-    <div class="feat-item">
-      <div class="feat-icon">📍</div>
-      <h3>Live Tracking</h3>
-      <p>Know exactly where your food is, from kitchen to door.</p>
-    </div>
-    <div class="feat-item">
-      <div class="feat-icon">💳</div>
-      <h3>Secure Payments</h3>
-      <p>Pay via UPI, card, wallet or cash — always secure.</p>
-    </div>
-    <div class="feat-item">
-      <div class="feat-icon">⭐</div>
-      <h3>Top-Rated Eateries</h3>
-      <p>Only the best restaurants, curated for quality and taste.</p>
+
+  <!-- ══ HOW IT WORKS ══ -->
+  <section class="how-it-works">
+    <p class="section-label"><i class="fa-solid fa-circle-info"></i> Simple Steps</p>
+    <h2 class="section-title">How QuickBite Works</h2>
+    <p class="section-sub">Get your favourite food delivered in just 4 easy steps</p>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-icon-wrap">
+          <i class="fa-solid fa-location-dot"></i>
+        </div>
+        <h3>Choose Location</h3>
+        <p>Enter your delivery address and we'll show you the best restaurants near you.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-icon-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+        <h3>Browse Restaurants</h3>
+        <p>Explore menus from top-rated restaurants and pick your favourite dishes.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-icon-wrap">
+          <i class="fa-solid fa-credit-card"></i>
+        </div>
+        <h3>Place Your Order</h3>
+        <p>Add items to cart and pay securely via UPI, card, wallet or cash.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-icon-wrap">
+          <i class="fa-solid fa-truck-fast"></i>
+        </div>
+        <h3>Fast Delivery</h3>
+        <p>Your food is prepared fresh and delivered hot to your door.</p>
+      </div>
     </div>
   </section>
 
-  <!-- AUTH MODAL -->
+
+  <!-- ══ FEATURES STRIP ══ -->
+  <div class="features-strip">
+    <div class="feat-strip-item">
+      <div class="feat-strip-icon"><i class="fa-solid fa-bolt"></i></div>
+      <div class="feat-strip-text">
+        <h4>Fast Delivery</h4>
+      </div>
+    </div>
+    <div class="feat-strip-item">
+      <div class="feat-strip-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="feat-strip-text">
+        <h4>Safe Payments</h4>
+      </div>
+    </div>
+    <div class="feat-strip-item">
+      <div class="feat-strip-icon"><i class="fa-solid fa-headset"></i></div>
+      <div class="feat-strip-text">
+        <h4>24/7 Support</h4>
+      </div>
+    </div>
+    <div class="feat-strip-item">
+      <div class="feat-strip-icon"><i class="fa-solid fa-tag"></i></div>
+      <div class="feat-strip-text">
+        <h4>Best Offers</h4>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="footer-main">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"></i> QuickBite</div>
+        <p class="footer-desc">Your favourite food, delivered fast. We connect customers with the best local restaurants.</p>
+        <div class="footer-social">
+          <a class="social-btn" href="#"><i class="fa-brands fa-facebook-f"></i></a>
+          <a class="social-btn" href="#"><i class="fa-brands fa-instagram"></i></a>
+          <a class="social-btn" href="#"><i class="fa-brands fa-twitter"></i></a>
+          <a class="social-btn" href="#"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="pages/restaurants.html">Restaurants</a>
+        <a href="pages/orders.html">My Orders</a>
+      </div>
+      <div class="footer-col">
+        <h4>For Partners</h4>
+        <a href="#" onclick="showModal('register')">Register Restaurant</a>
+        <a href="#" onclick="showModal('register')">Become a Rider</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="#"><i class="fa-solid fa-envelope"></i> support@quickbite.com</a>
+        <a href="#"><i class="fa-solid fa-phone"></i> +91 98765 43210</a>
+        <a href="#"><i class="fa-solid fa-location-dot"></i> New Delhi, India</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2024 QuickBite. All rights reserved.</span>
+      <span>Made in India</span>
+    </div>
+  </footer>
+
+  <!-- ══ AUTH MODAL ══ -->
   <div class="modal-overlay hidden" id="modalOverlay" onclick="closeModal()">
     <div class="modal" onclick="event.stopPropagation()">
       <button class="modal-close" onclick="closeModal()">✕</button>
@@ -81,43 +659,29 @@
         <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Login</button>
         <button class="tab-btn" id="tabRegister" onclick="switchTab('register')">Register</button>
       </div>
-
-      <!-- Login Form -->
       <div id="loginForm">
         <h2 class="modal-title">Welcome back!</h2>
         <div class="form-group">
-          <label>Email</label>
+          <label><i class="fa-solid fa-envelope"></i> Email</label>
           <input type="email" id="loginEmail" placeholder="you@example.com"/>
         </div>
         <div class="form-group">
-          <label>Password</label>
+          <label><i class="fa-solid fa-lock"></i> Password</label>
           <input type="password" id="loginPassword" placeholder="••••••••"/>
         </div>
         <div class="form-error hidden" id="loginError"></div>
-        <button class="btn-primary btn-full" onclick="handleLogin()">Login</button>
+        <button class="btn-primary btn-full" onclick="handleLogin()">
+          <i class="fa-solid fa-right-to-bracket"></i> Login
+        </button>
       </div>
-
-      <!-- Register Form -->
       <div id="registerForm" class="hidden">
         <h2 class="modal-title">Create account</h2>
         <div class="form-row">
-          <div class="form-group">
-            <label>First Name</label>
-            <input type="text" id="regFirstname" placeholder="First"/>
-          </div>
-          <div class="form-group">
-            <label>Last Name</label>
-            <input type="text" id="regLastname" placeholder="Last"/>
-          </div>
+          <div class="form-group"><label>First Name</label><input type="text" id="regFirstname" placeholder="First"/></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="regLastname" placeholder="Last"/></div>
         </div>
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" id="regEmail" placeholder="you@example.com"/>
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="regPassword" placeholder="Min 6 characters"/>
-        </div>
+        <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="regPassword" placeholder="Min 6 characters"/></div>
         <div class="form-group">
           <label>I am a</label>
           <select id="regRole" onchange="toggleRoleFields()">
@@ -139,14 +703,12 @@
           <div class="form-group"><label>Vehicle</label><input type="text" id="regVehicle" placeholder="Bike / Scooter"/></div>
         </div>
         <div class="form-error hidden" id="regError"></div>
-        <button class="btn-primary btn-full" onclick="handleRegister()">Create Account</button>
+        <button class="btn-primary btn-full" onclick="handleRegister()">
+          <i class="fa-solid fa-user-plus"></i> Create Account
+        </button>
       </div>
     </div>
   </div>
-
-  <footer class="footer">
-    <p>🍜 QuickBite &copy; 2024 — Online Food Ordering System</p>
-  </footer>
 
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>

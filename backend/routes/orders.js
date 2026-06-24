@@ -50,7 +50,7 @@ router.post('/', authMiddleware, roleMiddleware('customer'), async (req, res) =>
       [order_id, payment_mode || 'cash']
     );
 
-    // Delivery record — assign available partner
+    // assign available partner
     const [[partner]] = await conn.execute(
       "SELECT delivery_partner_id FROM delivery_partner WHERE availability_status='available' LIMIT 1"
     );
@@ -84,7 +84,7 @@ router.post('/', authMiddleware, roleMiddleware('customer'), async (req, res) =>
   }
 });
 
-// GET /api/orders — my orders (customer) or all (restaurant/admin)
+// GET /api/orders 
 router.get('/', authMiddleware, async (req, res) => {
   try {
     let query, params;
@@ -136,9 +136,7 @@ router.get('/', authMiddleware, async (req, res) => {
 router.get('/:id', authMiddleware, async (req, res) => {
   try {
     const [[order]] = await db.execute(
-      `SELECT o.*, r.name AS restaurant_name, p.payment_mode, p.payment_status, p.payment_date,
-              d.delivery_status, d.pickup_time, d.delivery_time,
-              dp.phoneno AS partner_phone, dp.vehicle
+      `SELECT o.*, r.name AS restaurant_name, p.payment_mode, p.payment_status, p.payment_date,d.delivery_status, d.pickup_time, d.delivery_time,dp.phoneno AS partner_phone, dp.vehicle
        FROM \`order\` o
        JOIN restaurant r ON o.restaurant_id = r.restaurant_id
        LEFT JOIN payment p ON o.order_id = p.order_id
@@ -162,7 +160,7 @@ router.get('/:id', authMiddleware, async (req, res) => {
   }
 });
 
-// PATCH /api/orders/:id/status — update order status (restaurant)
+// PATCH /api/orders/:id/status — update order status 
 router.patch('/:id/status', authMiddleware, roleMiddleware('restaurant', 'delivery_partner'), async (req, res) => {
   const { order_status } = req.body;
   try {
